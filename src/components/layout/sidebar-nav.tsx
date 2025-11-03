@@ -16,13 +16,17 @@ import {
   User,
   Sparkles,
   DollarSign,
+  FileText,
+  ShieldCheck,
 } from 'lucide-react'
 import Logo from '@/components/logo'
 
 const links = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/startups', label: 'Startups', icon: Briefcase },
-  { href: '/matchmaking', label: 'AI Matchmaking', icon: Sparkles },
+  // { href: '/matchmaking', label: 'AI Matchmaking', icon: Sparkles },
+  { href: '/pitch-decks', label: 'Pitch Decks', icon: FileText },
+  { href: '/verification', label: 'Verification', icon: ShieldCheck },
   { href: '/pricing', label: 'Pricing', icon: DollarSign },
   { href: '/profile', label: 'My Profile', icon: User },
   { href: '/notifications', label: 'Notifications', icon: Bell },

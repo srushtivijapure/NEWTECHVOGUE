@@ -1,0 +1,695 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user within the NexusBloom platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user (Entrepreneur, Investor, Freelancer)."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "skills": {
+          "type": "string",
+          "description": "Skills of the user."
+        },
+        "domain": {
+          "type": "string",
+          "description": "The domain or industry the user operates in."
+        },
+        "verifiedStatus": {
+          "type": "boolean",
+          "description": "The verification status of the user."
+        },
+        "profileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: User 1:1 UserProfile)"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "name",
+        "email",
+        "verifiedStatus"
+      ]
+    },
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user profile, storing role-specific details.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user profile."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 UserProfile)"
+        },
+        "startupIdea": {
+          "type": "string",
+          "description": "Startup idea (for Entrepreneurs)."
+        },
+        "pitchDeckUrl": {
+          "type": "string",
+          "description": "URL to the pitch deck (for Entrepreneurs).",
+          "format": "uri"
+        },
+        "goals": {
+          "type": "string",
+          "description": "Goals (for Entrepreneurs)."
+        },
+        "fundingNeeds": {
+          "type": "number",
+          "description": "Funding needs (for Entrepreneurs)."
+        },
+        "preferredIndustries": {
+          "type": "string",
+          "description": "Preferred industries (for Investors)."
+        },
+        "investmentRange": {
+          "type": "string",
+          "description": "Investment range (for Investors)."
+        },
+        "location": {
+          "type": "string",
+          "description": "Location (for Investors)."
+        },
+        "skills": {
+          "type": "string",
+          "description": "Skills (for Freelancers)."
+        },
+        "portfolioUrl": {
+          "type": "string",
+          "description": "URL to portfolio (for Freelancers).",
+          "format": "uri"
+        },
+        "hourlyRate": {
+          "type": "number",
+          "description": "Hourly rate (for Freelancers)."
+        },
+        "availability": {
+          "type": "string",
+          "description": "Availability (for Freelancers)."
+        }
+      },
+      "required": [
+        "id",
+        "userId"
+      ]
+    },
+    "Startup": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Startup",
+      "type": "object",
+      "description": "Represents a startup or project created by an entrepreneur.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the startup."
+        },
+        "entrepreneurId": {
+          "type": "string",
+          "description": "Reference to User (Entrepreneur). (Relationship: Entrepreneur 1:N Startup)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the startup."
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain or industry of the startup."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the startup."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the startup (Draft, Seeking Investment, Approved, Funded, In Progress, Completed)."
+        },
+        "logoUrl": {
+          "type": "string",
+          "description": "URL of the startup logo.",
+          "format": "uri"
+        },
+        "videoPitchUrl": {
+          "type": "string",
+          "description": "URL of the video pitch.",
+          "format": "uri"
+        },
+        "pitchDeckId": {
+          "type": "string",
+          "description": "Reference to PitchDeck. (Relationship: Startup 1:1 PitchDeck)"
+        },
+        "tagIds": {
+          "type": "array",
+          "description": "References to Tags. (Relationship: Tag N:N Startup)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "entrepreneurId",
+        "name",
+        "domain",
+        "description",
+        "status"
+      ]
+    },
+    "FundingRequest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FundingRequest",
+      "type": "object",
+      "description": "Represents a funding request created by an entrepreneur.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the funding request."
+        },
+        "startupId": {
+          "type": "string",
+          "description": "Reference to Startup. (Relationship: Startup 1:N FundingRequest)"
+        },
+        "targetAmount": {
+          "type": "number",
+          "description": "Target funding amount."
+        },
+        "purpose": {
+          "type": "string",
+          "description": "Purpose of the funding."
+        },
+        "milestones": {
+          "type": "string",
+          "description": "Milestones for the funding request."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the funding request (Draft, Seeking Investment, Approved, Funded, In Progress, Completed)."
+        }
+      },
+      "required": [
+        "id",
+        "startupId",
+        "targetAmount",
+        "purpose",
+        "milestones",
+        "status"
+      ]
+    },
+    "Collaboration": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Collaboration",
+      "type": "object",
+      "description": "Represents a collaboration between an entrepreneur and a freelancer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the collaboration."
+        },
+        "startupId": {
+          "type": "string",
+          "description": "Reference to Startup. (Relationship: Startup 1:N Collaboration)"
+        },
+        "freelancerId": {
+          "type": "string",
+          "description": "Reference to User (Freelancer). (Relationship: Freelancer 1:N Collaboration)"
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the freelancer in the collaboration."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the collaboration."
+        }
+      },
+      "required": [
+        "id",
+        "startupId",
+        "freelancerId",
+        "role",
+        "status"
+      ]
+    },
+    "Notification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Notification",
+      "type": "object",
+      "description": "Represents a notification sent to a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the notification."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Notification)"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of notification (Funding Status, Investor Interest, Pitch Meet, Milestone Verification)."
+        },
+        "message": {
+          "type": "string",
+          "description": "Notification message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of the notification.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "type",
+        "message",
+        "timestamp"
+      ]
+    },
+    "ActivityLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ActivityLog",
+      "type": "object",
+      "description": "Represents an activity log entry.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the activity log entry."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N ActivityLog)"
+        },
+        "action": {
+          "type": "string",
+          "description": "The action performed."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of the activity.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "action",
+        "timestamp"
+      ]
+    },
+    "Tag": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Tag",
+      "type": "object",
+      "description": "Represents a tag that can be applied to startups.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the tag."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the tag (e.g., Technology, Fashion, Food)."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "PitchMeet": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PitchMeet",
+      "type": "object",
+      "description": "Represents a scheduled pitch meeting between users.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the pitch meet."
+        },
+        "entrepreneurId": {
+          "type": "string",
+          "description": "Reference to User (Entrepreneur) who scheduled the meet. (Relationship: Entrepreneur 1:N PitchMeet)"
+        },
+        "investorId": {
+          "type": "string",
+          "description": "Reference to User (Investor) attending the meet. (Relationship: Investor 1:N PitchMeet)"
+        },
+        "dateTime": {
+          "type": "string",
+          "description": "Date and time of the pitch meet.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the pitch meet (virtual or offline)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes or agenda for the pitch meet."
+        }
+      },
+      "required": [
+        "id",
+        "entrepreneurId",
+        "investorId",
+        "dateTime",
+        "location"
+      ]
+    },
+    "Verification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Verification",
+      "type": "object",
+      "description": "Represents the verification status and details for a user or startup.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the verification record."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User being verified. (Relationship: User 1:1 Verification)"
+        },
+        "kycDetails": {
+          "type": "string",
+          "description": "KYC details provided by the user."
+        },
+        "status": {
+          "type": "string",
+          "description": "Verification status (Pending, Approved, Rejected)."
+        },
+        "verificationDate": {
+          "type": "string",
+          "description": "Date of verification.",
+          "format": "date-time"
+        },
+        "adminId": {
+          "type": "string",
+          "description": "Reference to Admin who performed the verification. (Relationship: Admin 1:1 Verification)"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "kycDetails",
+        "status"
+      ]
+    },
+    "PitchDeck": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PitchDeck",
+      "type": "object",
+      "description": "Stores pitch deck files for startups.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the pitch deck."
+        },
+        "startupId": {
+          "type": "string",
+          "description": "Reference to Startup that owns this pitch deck. (Relationship: Startup 1:1 PitchDeck)"
+        },
+        "fileUrl": {
+          "type": "string",
+          "description": "URL to the pitch deck file.",
+          "format": "uri"
+        },
+        "uploadDate": {
+          "type": "string",
+          "description": "Date the pitch deck was uploaded.",
+          "format": "date-time"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the pitch deck."
+        }
+      },
+      "required": [
+        "id",
+        "startupId",
+        "fileUrl",
+        "uploadDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user data. The 'userId' parameter ensures path-based ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/profile/{profileId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile data.  Path-based ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "profileId",
+              "description": "The unique identifier of the profile."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/startups/{startupId}",
+        "definition": {
+          "entityName": "Startup",
+          "schema": {
+            "$ref": "#/backend/entities/Startup"
+          },
+          "description": "Stores startups created by a user. Path-based ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (entrepreneur)."
+            },
+            {
+              "name": "startupId",
+              "description": "The unique identifier of the startup."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/startups/{startupId}/fundingRequests/{fundingRequestId}",
+        "definition": {
+          "entityName": "FundingRequest",
+          "schema": {
+            "$ref": "#/backend/entities/FundingRequest"
+          },
+          "description": "Stores funding requests for a startup. Path-based ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (entrepreneur)."
+            },
+            {
+              "name": "startupId",
+              "description": "The unique identifier of the startup."
+            },
+            {
+              "name": "fundingRequestId",
+              "description": "The unique identifier of the funding request."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/startups/{startupId}/collaborations/{collaborationId}",
+        "definition": {
+          "entityName": "Collaboration",
+          "schema": {
+            "$ref": "#/backend/entities/Collaboration"
+          },
+          "description": "Stores collaborations between startups and freelancers. Includes denormalized 'ownerId' for authorization independence.",
+          "params": [
+            {
+              "name": "startupId",
+              "description": "The unique identifier of the startup."
+            },
+            {
+              "name": "collaborationId",
+              "description": "The unique identifier of the collaboration."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/notifications/{notificationId}",
+        "definition": {
+          "entityName": "Notification",
+          "schema": {
+            "$ref": "#/backend/entities/Notification"
+          },
+          "description": "Stores notifications for a user. Path-based ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "notificationId",
+              "description": "The unique identifier of the notification."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/activityLogs/{activityLogId}",
+        "definition": {
+          "entityName": "ActivityLog",
+          "schema": {
+            "$ref": "#/backend/entities/ActivityLog"
+          },
+          "description": "Stores activity logs for a user. Path-based ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "activityLogId",
+              "description": "The unique identifier of the activity log."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/tags/{tagId}",
+        "definition": {
+          "entityName": "Tag",
+          "schema": {
+            "$ref": "#/backend/entities/Tag"
+          },
+          "description": "Stores tags that can be applied to startups.",
+          "params": [
+            {
+              "name": "tagId",
+              "description": "The unique identifier of the tag."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/startups/{startupId}/pitchMeets/{pitchMeetId}",
+        "definition": {
+          "entityName": "PitchMeet",
+          "schema": {
+            "$ref": "#/backend/entities/PitchMeet"
+          },
+          "description": "Stores pitch meet schedules.  Includes denormalized 'ownerId' for authorization independence.",
+          "params": [
+            {
+              "name": "startupId",
+              "description": "The unique identifier of the startup."
+            },
+            {
+              "name": "pitchMeetId",
+              "description": "The unique identifier of the pitch meet."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/verifications/{verificationId}",
+        "definition": {
+          "entityName": "Verification",
+          "schema": {
+            "$ref": "#/backend/entities/Verification"
+          },
+          "description": "Stores verification details. Accessible by admins only.",
+          "params": [
+            {
+              "name": "verificationId",
+              "description": "The unique identifier of the verification record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/startups/{startupId}/pitchDecks/{pitchDeckId}",
+        "definition": {
+          "entityName": "PitchDeck",
+          "schema": {
+            "$ref": "#/backend/entities/PitchDeck"
+          },
+          "description": "Stores pitch decks for startups. Includes denormalized 'ownerId' for authorization independence.",
+          "params": [
+            {
+              "name": "startupId",
+              "description": "The unique identifier of the startup."
+            },
+            {
+              "name": "pitchDeckId",
+              "description": "The unique identifier of the pitch deck."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{adminId}",
+        "definition": {
+          "entityName": "role_admin",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Admin users. Presence of UID in the collection grants admin privileges.",
+          "params": [
+            {
+              "name": "adminId",
+              "description": "The unique identifier of the admin user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure is designed to support the NexusBloom platform, focusing on secure, scalable, and debuggable data management. It prioritizes Authorization Independence (CRITICAL) by denormalizing authorization-related data (e.g., members maps) into subcollections to avoid `get()` calls in security rules. Structural Segregation (Homogeneous Security Posture) is achieved by segregating data with different access needs into separate collections.  Access Modeling uses consistent patterns: path-based ownership for private user data and membership maps for collaborative data.  Data Clarity and Predictability are enhanced through explicit state modeling (using `status` fields), predictable schema, and semantic naming conventions.\n\n**Authorization Independence (CRITICAL):**\n\n*   User profiles are stored under `/users/{userId}/profile`, ensuring only the authenticated user can access their own profile data.\n*   Startups and their funding requests are stored under `/users/{userId}/startups/{startupId}` and `/users/{userId}/startups/{startupId}/fundingRequests/{fundingRequestId}` respectively, giving the entrepreneur full control.  Authorization checks only need to verify `request.auth.uid == userId`.\n\n*   For collaborative entities, like the relationship between a Startup and Collaborators, we use a `Membership Map` within each document in `/startups/{startupId}/collaborations/{collaborationId}`. The Startup's `ownerId` is denormalized here to remove the need for a `get()` call in the security rules. This pattern is also applied to `/startups/{startupId}/pitchMeets/{pitchMeetId}`.\n\n\n**QAPs (Rules Are Not Filters):**\n\n*   The structure facilitates secure `list` operations by ensuring that security rules can be applied directly to collections without needing to filter data based on user roles or permissions. For example, listing startups is possible through the `/startups` collection, but access to specific startup details and operations (create, update, delete) is controlled by ownership (`/users/{userId}/startups/{startupId}`).\n*   Access to Verification records is restricted to admins via a DBAC (Database Acess Control) model, by checking for the existence of the user id in /roles_admin/{adminId}.\n\n\n**Invariants:**\n\n*   Ownership is enforced through path-based ownership in user and startup subcollections, ensuring that only the authenticated user can modify their data.\n*   Timestamps can be enforced in security rules by validating the `request.time` against the document's `timestamp` field.\n\nThis design enables the creation of simple, robust, and easily debuggable security rules, ensuring the integrity and security of the NexusBloom platform."
+  }
+}
