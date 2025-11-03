@@ -15,6 +15,7 @@ import {
   Bell,
   User,
   Sparkles,
+  DollarSign,
 } from 'lucide-react'
 import Logo from '@/components/logo'
 
@@ -22,6 +23,7 @@ const links = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/startups', label: 'Startups', icon: Briefcase },
   { href: '/matchmaking', label: 'AI Matchmaking', icon: Sparkles },
+  { href: '/pricing', label: 'Pricing', icon: DollarSign },
   { href: '/profile', label: 'My Profile', icon: User },
   { href: '/notifications', label: 'Notifications', icon: Bell },
 ]
