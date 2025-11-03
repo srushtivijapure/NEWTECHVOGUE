@@ -1,3 +1,82 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "user-1",
+      "description": "Avatar for an entrepreneur",
+      "imageUrl": "https://images.unsplash.com/photo-1540569014015-19a7be504e3a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjIwNzc3MTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "user-2",
+      "description": "Avatar for an investor",
+      "imageUrl": "https://images.unsplash.com/photo-1590650213165-c1fef80648c4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwcm9mZXNzaW9uYWwlMjBwZXJzb258ZW58MHx8fHwxNzYyMTA1MzEzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "professional person"
+    },
+    {
+      "id": "user-3",
+      "description": "Avatar for a freelancer",
+      "imageUrl": "https://images.unsplash.com/photo-1611244420030-b22f359eee31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjcmVhdGl2ZSUyMHBlcnNvbnxlbnwwfHx8fDE3NjIxNzU0MDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "creative person"
+    },
+    {
+      "id": "user-4",
+      "description": "Avatar for a user",
+      "imageUrl": "https://images.unsplash.com/photo-1506277886164-e25aa3f4ef7f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwZXJzb24lMjBzbWlsaW5nfGVufDB8fHx8MTc2MjE2NDU4Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person smiling"
+    },
+    {
+      "id": "user-5",
+      "description": "Avatar for a user",
+      "imageUrl": "https://images.unsplash.com/photo-1543269865-0a740d43b90c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwZXJzb24lMjBvZmZpY2V8ZW58MHx8fHwxNzYyMDk2MTg3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person office"
+    },
+    {
+      "id": "user-6",
+      "description": "Avatar for a user",
+      "imageUrl": "https://images.unsplash.com/photo-1687960619494-5b55f6604d14?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwZXJzb24lMjBvdXRkb29yfGVufDB8fHx8MTc2MjA4NDMxMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person outdoor"
+    },
+    {
+      "id": "user-7",
+      "description": "Avatar for a user",
+      "imageUrl": "https://images.unsplash.com/photo-1501731591184-5e6c16e4cede?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwZXJzb24lMjBnbGFzc2VzfGVufDB8fHx8MTc2MjE1MTg5OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person glasses"
+    },
+    {
+      "id": "user-8",
+      "description": "Avatar for a user",
+      "imageUrl": "https://images.unsplash.com/photo-1628017974725-18928e8e8211?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwZXJzb24lMjB0ZWNofGVufDB8fHx8MTc2MjE0NzQ5NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person tech"
+    },
+    {
+      "id": "startup-1",
+      "description": "Logo for a tech startup",
+      "imageUrl": "https://images.unsplash.com/photo-1748326650737-33500fdfda30?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxhYnN0cmFjdCUyMGxvZ298ZW58MHx8fHwxNzYyMTEyNTI0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract logo"
+    },
+    {
+      "id": "startup-2",
+      "description": "Logo for a fashion startup",
+      "imageUrl": "https://images.unsplash.com/photo-1672679136563-7a7b5dae2e39?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxlbGVnYW50JTIwbG9nb3xlbnwwfHx8fDE3NjIxNjU4NzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "elegant logo"
+    },
+    {
+      "id": "startup-3",
+      "description": "Logo for a food startup",
+      "imageUrl": "https://images.unsplash.com/photo-1629155755518-b186c8e40003?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxvcmdhbmljJTIwbG9nb3xlbnwwfHx8fDE3NjIxNzY2OTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "organic logo"
+    },
+    {
+      "id": "startup-4",
+      "description": "Logo for a service startup",
+      "imageUrl": "https://images.unsplash.com/photo-1628841220664-fbc764500e3d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtaW5pbWFsaXN0JTIwbG9nb3xlbnwwfHx8fDE3NjIwNzA1NTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "minimalist logo"
+    },
+    {
+      "id": "hero-background",
+      "description": "Background image for a hero section",
+      "imageUrl": "https://images.unsplash.com/photo-1617228679684-890412dc57a5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxidXNpbmVzcyUyMG5ldHdvcmt8ZW58MHx8fHwxNzYyMTc2NjkzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "business network"
+    }
+  ]
 }
