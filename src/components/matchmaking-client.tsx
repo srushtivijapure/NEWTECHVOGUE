@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { aiPoweredSkillMatch, AIPoweredSkillMatchOutput } from "@/ai/flows/ai-powered-skill-match";
-import { getCurrentUser, users } from "@/lib/data";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +10,9 @@ import { Sparkles, UserCheck, Zap } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { User } from "@/types";
 import { useToast } from "@/hooks/use-toast";
+import { useCollection, useDoc, useFirestore, useUser } from "@/firebase";
+import { useMemoFirebase } from "@/firebase/provider";
+import { collection, doc } from "firebase/firestore";
 
 const mapUserToProfile = (user: User) => {
     return {
@@ -30,9 +32,30 @@ export default function MatchmakingClient() {
     const [isPending, startTransition] = useTransition();
     const [matches, setMatches] = useState<AIPoweredSkillMatchOutput>([]);
     const { toast } = useToast();
+    const { user: authUser } = useUser();
+    const firestore = useFirestore();
+
+    const userDocRef = useMemoFirebase(() => {
+        if (!authUser) return null;
+        return doc(firestore, 'users', authUser.uid);
+    }, [firestore, authUser]);
+    const { data: currentUser } = useDoc<User>(userDocRef);
+
+    const usersQuery = useMemoFirebase(() => {
+        return collection(firestore, 'users');
+    }, [firestore]);
+    const { data: users } = useCollection<User>(usersQuery);
 
     const handleFindMatches = () => {
-        const currentUser = getCurrentUser();
+        if (!currentUser || !users) {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "User data not loaded yet.",
+            });
+            return;
+        }
+
         const otherUsers = users.filter(u => u.id !== currentUser.id);
 
         const input = {
@@ -64,7 +87,7 @@ export default function MatchmakingClient() {
                     <CardDescription>Click the button below to let our AI find the most relevant people for you in the network.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Button onClick={handleFindMatches} disabled={isPending} size="lg">
+                    <Button onClick={handleFindMatches} disabled={isPending || !currentUser || !users} size="lg">
                         {isPending ? (
                             <>
                                 <Sparkles className="mr-2 h-4 w-4 animate-spin" />
@@ -106,7 +129,7 @@ export default function MatchmakingClient() {
                             ))
                         ) : (
                             matches.map(match => {
-                                const user = users.find(u => u.id === match.userId);
+                                const user = users?.find(u => u.id === match.userId);
                                 if (!user) return null;
                                 return (
                                     <Card key={match.userId} className="flex flex-col">

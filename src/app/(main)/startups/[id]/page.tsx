@@ -1,5 +1,5 @@
+'use client';
 import { notFound } from "next/navigation";
-import { startups, users } from "@/lib/data";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,15 +7,30 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Briefcase, CheckCircle, FileText, Lightbulb, Users, Video } from "lucide-react";
+import { useDoc, useFirestore } from "@/firebase";
+import { doc } from "firebase/firestore";
+import type { Startup, User } from "@/types";
+import { useMemoFirebase } from "@/firebase/provider";
 
 export default function StartupDetailPage({ params }: { params: { id: string } }) {
-  const startup = startups.find(s => s.id === params.id);
+  const firestore = useFirestore();
+
+  const startupDocRef = useMemoFirebase(() => {
+      return doc(firestore, 'startups', params.id);
+  }, [firestore, params.id]);
+
+  const { data: startup } = useDoc<Startup>(startupDocRef);
+
+  const entrepreneurDocRef = useMemoFirebase(() => {
+    if (!startup) return null;
+    return doc(firestore, 'users', startup.entrepreneurId);
+  }, [firestore, startup]);
+
+  const { data: entrepreneur } = useDoc<User>(entrepreneurDocRef);
   
   if (!startup) {
-    notFound();
+    return <div>Loading...</div>; // Or a more sophisticated loading state
   }
-
-  const entrepreneur = users.find(u => u.id === startup.entrepreneurId);
 
   return (
     <div className="space-y-8">

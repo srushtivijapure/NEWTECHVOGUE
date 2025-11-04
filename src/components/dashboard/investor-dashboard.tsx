@@ -1,5 +1,5 @@
-import type { User } from "@/types";
-import { startups } from "@/lib/data";
+'use client';
+import type { User, Startup } from "@/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
@@ -8,9 +8,25 @@ import { Progress } from "@/components/ui/progress";
 import Link from "next/link";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowUpRight, Filter, TrendingUp, CheckCircle } from "lucide-react";
+import { useCollection, useFirestore } from "@/firebase";
+import { collection, query, where, limit } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
 
 export default function InvestorDashboard({ user }: { user: User }) {
-  const potentialInvestments = startups.filter(s => s.funding.status === 'Seeking Investment' && user.profile.preferredIndustries?.includes(s.industry));
+  const firestore = useFirestore();
+  
+  const potentialInvestmentsQuery = useMemoFirebase(() => {
+    if (!user.profile.preferredIndustries || user.profile.preferredIndustries.length === 0) return null;
+    return query(
+      collection(firestore, 'startups'), 
+      where('funding.status', '==', 'Seeking Investment'), 
+      where('industry', 'in', user.profile.preferredIndustries),
+      limit(2)
+    );
+  }, [firestore, user.profile.preferredIndustries]);
+
+  const { data: potentialInvestments } = useCollection<Startup>(potentialInvestmentsQuery);
+
 
   return (
     <div className="grid gap-6">
@@ -35,7 +51,7 @@ export default function InvestorDashboard({ user }: { user: User }) {
           <CardDescription>Find startups matching your investment criteria.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6 md:grid-cols-2">
-          {potentialInvestments.slice(0, 2).map(startup => (
+          {potentialInvestments?.map(startup => (
             <Card key={startup.id}>
               <CardHeader className="flex-row items-start gap-4">
                  <Image src={startup.logoUrl} alt={startup.name} width={64} height={64} className="rounded-lg aspect-square object-cover" data-ai-hint="abstract logo" />

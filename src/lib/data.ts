@@ -1,7 +1,7 @@
 import { User, Startup, AppNotification, UserRole } from "@/types";
 import { addDocumentNonBlocking } from "@/firebase";
 import { collection, addDoc, setDoc, doc } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
+import type { Firestore } from "firebase/firestore";
 
 
 // This file contains helpers to seed the database with initial data.
@@ -28,7 +28,7 @@ const defaultStartup: Omit<Startup, 'id' | 'name' | 'entrepreneurId' | 'descript
 
 
 export const createInitialUser = (
-    firestore: ReturnType<typeof useFirestore>,
+    firestore: Firestore,
     userId: string,
     user: { name: string, email: string, role: UserRole, industry: string }
 ) => {
@@ -40,7 +40,7 @@ export const createInitialUser = (
 };
 
 export const createInitialStartup = (
-    firestore: ReturnType<typeof useFirestore>,
+    firestore: Firestore,
     startup: { name: string, entrepreneurId: string, description: string, industry: string, vision: string }
 ) => {
     const startupsCollection = collection(firestore, 'startups');

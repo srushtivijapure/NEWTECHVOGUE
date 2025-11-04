@@ -6,14 +6,30 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { getCurrentUser, startups } from "@/lib/data";
 import { FileUp, FileText } from "lucide-react";
 import Link from "next/link";
+import { useCollection, useDoc, useFirestore, useUser } from "@/firebase";
+import { collection, doc, query, where } from "firebase/firestore";
+import type { Startup, User } from "@/types";
+import { useMemoFirebase } from "@/firebase/provider";
 
 export default function PitchDecksPage() {
     const { toast } = useToast();
-    const currentUser = getCurrentUser();
-    const userStartups = startups.filter(s => s.entrepreneurId === currentUser.id);
+    const { user: authUser } = useUser();
+    const firestore = useFirestore();
+
+    const userDocRef = useMemoFirebase(() => {
+        if (!authUser) return null;
+        return doc(firestore, 'users', authUser.uid);
+    }, [firestore, authUser]);
+    const { data: currentUser } = useDoc<User>(userDocRef);
+
+    const startupsQuery = useMemoFirebase(() => {
+        if (!authUser) return null;
+        return query(collection(firestore, 'startups'), where('entrepreneurId', '==', authUser.uid));
+    }, [firestore, authUser]);
+
+    const { data: userStartups } = useCollection<Startup>(startupsQuery);
 
     const handleUpload = () => {
         toast({
@@ -29,7 +45,7 @@ export default function PitchDecksPage() {
                 <p className="text-muted-foreground">Manage and upload pitch decks for your startups.</p>
             </div>
 
-            {currentUser.role === 'Entrepreneur' ? (
+            {currentUser?.role === 'Entrepreneur' ? (
                 <div className="grid gap-8 md:grid-cols-2">
                     <Card>
                         <CardHeader>
@@ -44,7 +60,7 @@ export default function PitchDecksPage() {
                                         <SelectValue placeholder="Choose a startup..." />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {userStartups.map(startup => (
+                                        {userStartups?.map(startup => (
                                             <SelectItem key={startup.id} value={startup.id}>{startup.name}</SelectItem>
                                         ))}
                                     </SelectContent>
@@ -67,7 +83,7 @@ export default function PitchDecksPage() {
                             <CardDescription>Review your currently uploaded pitch decks.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            {userStartups.map(startup => (
+                            {userStartups?.map(startup => (
                                 <div key={startup.id} className="flex items-center justify-between p-3 rounded-md border">
                                     <div>
                                         <p className="font-semibold">{startup.name}</p>
@@ -78,7 +94,7 @@ export default function PitchDecksPage() {
                                     <Button variant="outline" size="sm">Replace</Button>
                                 </div>
                             ))}
-                             {userStartups.length === 0 && (
+                             {userStartups?.length === 0 && (
                                 <p className="text-muted-foreground text-center">You don't have any startups to upload a pitch deck for.</p>
                             )}
                         </CardContent>

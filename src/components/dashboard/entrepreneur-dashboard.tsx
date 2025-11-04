@@ -1,5 +1,5 @@
-import type { User } from "@/types";
-import { startups, users } from "@/lib/data";
+'use client';
+import type { User, Startup } from "@/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -7,14 +7,26 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import Link from "next/link";
 import { ArrowUpRight, CheckCircle2, UserCheck } from "lucide-react";
+import { useCollection, useFirestore } from "@/firebase";
+import { collection, query, where, limit } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
 
 export default function EntrepreneurDashboard({ user }: { user: User }) {
-  const userStartups = startups.filter(s => s.entrepreneurId === user.id);
-  const investors = users.filter(u => u.role === 'Investor');
-  
+  const firestore = useFirestore();
+
+  const startupsQuery = useMemoFirebase(() => {
+    return query(collection(firestore, 'startups'), where('entrepreneurId', '==', user.id));
+  }, [firestore, user.id]);
+  const { data: userStartups } = useCollection<Startup>(startupsQuery);
+
+  const investorsQuery = useMemoFirebase(() => {
+    return query(collection(firestore, 'users'), where('role', '==', 'Investor'), limit(3));
+  }, [firestore]);
+  const { data: investors } = useCollection<User>(investorsQuery);
+
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {userStartups.map(startup => (
+      {userStartups?.map(startup => (
         <Card key={startup.id} className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between">
             <div className="space-y-1.5">
@@ -49,7 +61,7 @@ export default function EntrepreneurDashboard({ user }: { user: User }) {
           <CardDescription>Investors interested in your industry.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {investors.slice(0, 3).map(investor => (
+          {investors?.map(investor => (
             <div key={investor.id} className="flex items-center gap-4">
               <Avatar>
                 <AvatarImage src={investor.avatarUrl} />

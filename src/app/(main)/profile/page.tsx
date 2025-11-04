@@ -1,12 +1,29 @@
-import { getCurrentUser } from "@/lib/data"
+'use client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { UserCheck, Edit, DollarSign, Briefcase, MapPin, Target, Sparkles, Building } from "lucide-react";
+import { useDoc, useUser } from "@/firebase";
+import { useFirestore } from "@/firebase/provider";
+import { useMemoFirebase } from "@/firebase/provider";
+import { doc } from "firebase/firestore";
+import type { User } from "@/types";
 
 export default function ProfilePage() {
-    const user = getCurrentUser();
+    const { user: authUser } = useUser();
+    const firestore = useFirestore();
+
+    const userDocRef = useMemoFirebase(() => {
+        if (!authUser) return null;
+        return doc(firestore, 'users', authUser.uid);
+    }, [firestore, authUser]);
+
+    const { data: user } = useDoc<User>(userDocRef);
+
+    if (!user) {
+        return <div>Loading profile...</div>;
+    }
 
     return (
         <div className="space-y-8">
@@ -82,7 +99,7 @@ export default function ProfilePage() {
                                  <div>
                                     <h4 className="font-semibold mb-2">Availability</h4>
                                     <Badge className="text-base">{user.profile.availability}</Badge>
-                                </div>
+                                 </div>
                                 <div className="col-span-2">
                                     <h4 className="font-semibold mb-2">Portfolio</h4>
                                     <a href={user.profile.portfolioUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline hover:no-underline">{user.profile.portfolioUrl}</a>

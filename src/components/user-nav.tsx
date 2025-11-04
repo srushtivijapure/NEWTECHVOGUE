@@ -1,5 +1,5 @@
 'use client';
-import type { User } from "@/types"
+import type { User as AppUser } from "@/types"
 import {
   Avatar,
   AvatarFallback,
@@ -17,25 +17,22 @@ import {
 } from "@/components/ui/dropdown-menu"
 import Link from "next/link"
 import { CreditCard, LogOut, Settings, User as UserIcon } from "lucide-react"
-import { useAuth, useUser } from "@/firebase";
+import { useAuth, useDoc, useFirestore, useUser } from "@/firebase";
 import { signOut } from "firebase/auth";
+import { useMemoFirebase } from "@/firebase/provider";
+import { doc } from "firebase/firestore";
 
 export default function UserNav() {
   const { user: firebaseUser } = useUser();
-  // This is a placeholder. In a real app, you would fetch the full user profile from Firestore.
-  const user: User | null = firebaseUser ? {
-    id: firebaseUser.uid,
-    name: firebaseUser.displayName || 'No Name',
-    email: firebaseUser.email || 'no-email',
-    role: 'Entrepreneur', // Placeholder
-    skills: [], // Placeholder
-    industry: '', // Placeholder
-    isVerified: false, // Placeholder
-    avatarUrl: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/200/200`,
-    profile: {} // Placeholder
-  } : null;
-
+  const firestore = useFirestore();
   const auth = useAuth();
+
+  const userDocRef = useMemoFirebase(() => {
+    if (!firebaseUser) return null;
+    return doc(firestore, 'users', firebaseUser.uid);
+  }, [firestore, firebaseUser]);
+  
+  const { data: user } = useDoc<AppUser>(userDocRef);
   
   const handleLogout = () => {
     signOut(auth);

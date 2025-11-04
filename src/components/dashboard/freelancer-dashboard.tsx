@@ -1,14 +1,25 @@
-import type { User } from "@/types";
-import { startups } from "@/lib/data";
+'use client';
+import type { User, Startup } from "@/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { ArrowUpRight, Briefcase, Check, Search } from "lucide-react";
 import Image from "next/image";
+import { useCollection, useFirestore } from "@/firebase";
+import { collection, query, where, limit } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
 
 export default function FreelancerDashboard({ user }: { user: User }) {
-  const openRoles = startups.flatMap(s => s.requiredRoles.map(role => ({ ...s, requiredRole: role.role, roleDescription: role.description })))
+  const firestore = useFirestore();
+
+  const openRolesQuery = useMemoFirebase(() => {
+    return query(collection(firestore, 'startups'), where('requiredRoles', '!=', []), limit(3));
+  }, [firestore]);
+
+  const { data: startupsWithOpenRoles } = useCollection<Startup>(openRolesQuery);
+
+  const openRoles = startupsWithOpenRoles?.flatMap(s => s.requiredRoles.map(role => ({ ...s, requiredRole: role.role, roleDescription: role.description })))
                             .filter(s => s.requiredRoles.length > 0);
 
   return (
@@ -19,7 +30,7 @@ export default function FreelancerDashboard({ user }: { user: User }) {
           <CardDescription>Find startups looking for your skills.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {openRoles.slice(0, 3).map(startup => (
+          {openRoles?.map(startup => (
             <Card key={`${startup.id}-${startup.requiredRole}`}>
                 <CardHeader>
                     <CardTitle className="text-lg">{startup.requiredRole}</CardTitle>

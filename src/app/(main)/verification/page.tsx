@@ -5,18 +5,31 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { getCurrentUser } from "@/lib/data";
 import { ShieldCheck, Upload, Loader2, CheckCircle, AlertCircle } from "lucide-react";
 import { useState } from "react";
+import { useDoc, useUser } from "@/firebase";
+import { useFirestore } from "@/firebase/provider";
+import { doc } from "firebase/firestore";
+import type { User } from "@/types";
+import { useMemoFirebase } from "@/firebase/provider";
 
 
 type VerificationStatus = 'unverified' | 'pending' | 'verified';
 
 export default function VerificationPage() {
     const { toast } = useToast();
-    const currentUser = getCurrentUser();
+    const { user: authUser } = useUser();
+    const firestore = useFirestore();
+
+    const userDocRef = useMemoFirebase(() => {
+        if (!authUser) return null;
+        return doc(firestore, 'users', authUser.uid);
+    }, [firestore, authUser]);
+    
+    const { data: currentUser } = useDoc<User>(userDocRef);
+    
     // Simulate verification status
-    const [idStatus, setIdStatus] = useState<VerificationStatus>(currentUser.isVerified ? 'verified' : 'unverified');
+    const [idStatus, setIdStatus] = useState<VerificationStatus>(currentUser?.isVerified ? 'verified' : 'unverified');
     const [startupStatus, setStartupStatus] = useState<VerificationStatus>('unverified');
     const [isIdSubmitting, setIsIdSubmitting] = useState(false);
     const [isStartupSubmitting, setIsStartupSubmitting] = useState(false);
@@ -55,6 +68,11 @@ export default function VerificationPage() {
                 return <div className="flex items-center gap-2 text-red-600"><AlertCircle className="h-5 w-5" /> Unverified</div>;
         }
     };
+    
+    if (!currentUser) {
+        return <div>Loading...</div>;
+    }
+
 
     return (
         <div className="space-y-6">

@@ -1,5 +1,5 @@
+'use client'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { startups } from "@/lib/data";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,8 +7,20 @@ import Link from "next/link";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Search, ArrowUpRight } from "lucide-react";
+import { useCollection, useFirestore } from "@/firebase";
+import { collection } from "firebase/firestore";
+import type { Startup } from "@/types";
+import { useMemoFirebase } from "@/firebase/provider";
 
 export default function StartupsPage() {
+  const firestore = useFirestore();
+
+  const startupsQuery = useMemoFirebase(() => {
+    return collection(firestore, 'startups');
+  }, [firestore]);
+
+  const { data: startups } = useCollection<Startup>(startupsQuery);
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -51,7 +63,7 @@ export default function StartupsPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {startups.map(startup => (
+        {startups?.map(startup => (
           <Card key={startup.id} className="flex flex-col">
             <CardHeader className="flex-row items-start gap-4">
               <Image src={startup.logoUrl} alt={startup.name} width={64} height={64} className="rounded-lg aspect-square object-cover" data-ai-hint="abstract logo" />
