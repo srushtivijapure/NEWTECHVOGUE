@@ -1,3 +1,4 @@
+'use client';
 import type { User } from "@/types"
 import {
   Avatar,
@@ -16,10 +17,36 @@ import {
 } from "@/components/ui/dropdown-menu"
 import Link from "next/link"
 import { CreditCard, LogOut, Settings, User as UserIcon } from "lucide-react"
+import { useAuth, useUser } from "@/firebase";
+import { signOut } from "firebase/auth";
 
-export default function UserNav({ user }: { user: User }) {
+export default function UserNav() {
+  const { user: firebaseUser } = useUser();
+  // This is a placeholder. In a real app, you would fetch the full user profile from Firestore.
+  const user: User | null = firebaseUser ? {
+    id: firebaseUser.uid,
+    name: firebaseUser.displayName || 'No Name',
+    email: firebaseUser.email || 'no-email',
+    role: 'Entrepreneur', // Placeholder
+    skills: [], // Placeholder
+    industry: '', // Placeholder
+    isVerified: false, // Placeholder
+    avatarUrl: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/200/200`,
+    profile: {} // Placeholder
+  } : null;
+
+  const auth = useAuth();
+  
+  const handleLogout = () => {
+    signOut(auth);
+  }
+  
   const getInitials = (name: string) => {
     return name.split(' ').map(n => n[0]).join('')
+  }
+
+  if (!user) {
+    return null;
   }
 
   return (
@@ -59,11 +86,9 @@ export default function UserNav({ user }: { user: User }) {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/">
-             <LogOut className="mr-2 h-4 w-4" />
-            <span>Log out</span>
-          </Link>
+        <DropdownMenuItem onClick={handleLogout}>
+          <LogOut className="mr-2 h-4 w-4" />
+          <span>Log out</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

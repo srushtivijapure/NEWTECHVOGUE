@@ -1,3 +1,5 @@
+import { Timestamp } from "firebase/firestore";
+
 export type UserRole = 'Entrepreneur' | 'Investor' | 'Freelancer';
 
 export type UserProfile = {
@@ -61,6 +63,6 @@ export type AppNotification = {
     userId: string;
     title: string;
     description: string;
-    timestamp: Date;
+    timestamp: Timestamp;
     isRead: boolean;
 };

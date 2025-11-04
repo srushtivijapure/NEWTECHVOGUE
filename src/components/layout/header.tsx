@@ -1,35 +1,47 @@
+'use client';
 import { Bell, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import UserNav from "@/components/user-nav"
-import { getNotificationsForUser, getCurrentUser } from "@/lib/data"
-import { AppNotification } from "@/types"
+import { useCollection, useUser } from "@/firebase"
+import type { AppNotification } from "@/types"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import Link from "next/link"
 import { formatDistanceToNow } from "date-fns"
+import { useFirestore } from "@/firebase"
+import { collection, query, where } from "firebase/firestore"
+import { useMemoFirebase } from "@/firebase"
 
 function NotificationItem({ notification }: { notification: AppNotification }) {
+    const { user } = useUser();
     return (
         <div className="flex items-start gap-4">
             <Avatar className="h-8 w-8">
-                <AvatarImage src={`https://picsum.photos/seed/${notification.userId}/40/40`} />
+                <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/40/40`} />
                 <AvatarFallback>U</AvatarFallback>
             </Avatar>
             <div className="grid gap-1">
                 <p className="font-medium">{notification.title}</p>
                 <p className="text-sm text-muted-foreground">{notification.description}</p>
-                <p className="text-xs text-muted-foreground">{formatDistanceToNow(notification.timestamp, { addSuffix: true })}</p>
+                <p className="text-xs text-muted-foreground">{formatDistanceToNow(notification.timestamp.toDate(), { addSuffix: true })}</p>
             </div>
         </div>
     )
 }
 
 export default function Header() {
-  const currentUser = getCurrentUser();
-  const notifications = getNotificationsForUser(currentUser.id);
-  const unreadCount = notifications.filter(n => !n.isRead).length;
+  const { user } = useUser();
+  const firestore = useFirestore();
+  
+  const notificationsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(collection(firestore, 'notifications'), where('userId', '==', user.uid));
+  }, [firestore, user]);
+
+  const { data: notifications } = useCollection<AppNotification>(notificationsQuery);
+  const unreadCount = notifications?.filter(n => !n.isRead).length ?? 0;
 
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-card/50 px-4 md:px-6 sticky top-0 z-30">
@@ -65,7 +77,8 @@ export default function Header() {
             <div className="p-4">
                 <h3 className="font-medium mb-4">Notifications</h3>
                 <div className="space-y-4">
-                    {notifications.slice(0, 3).map(n => <NotificationItem key={n.id} notification={n} />)}
+                    {notifications?.slice(0, 3).map(n => <NotificationItem key={n.id} notification={n} />)}
+                    {notifications?.length === 0 && <p className="text-sm text-muted-foreground">No notifications</p>}
                 </div>
                  <Button variant="ghost" className="w-full mt-4" asChild>
                     <Link href="/notifications">View all notifications</Link>
@@ -73,7 +86,7 @@ export default function Header() {
             </div>
         </PopoverContent>
       </Popover>
-      <UserNav user={currentUser} />
+      <UserNav />
     </header>
   )
 }

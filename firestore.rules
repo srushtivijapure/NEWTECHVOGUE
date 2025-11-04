@@ -1,263 +1,38 @@
-/**
- * @fileoverview Firestore Security Rules for NexusBloom.
- *
- * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for personal data and uses denormalized data for authorization checks in shared contexts.
- *
- * Data Structure:
- * - User data and associated resources (profiles, startups, funding requests, notifications, activity logs) are nested under /users/{userId}.
- * - Startups and their collaborations, pitchMeets, and pitchDecks are in top-level collections (/startups/{startupId}/...).
- * - Tags are in a top-level collection (/tags/{tagId}).
- * - Verification data is in a top-level collection (/verifications/{verificationId}).
- * - Admin users are stored in /roles_admin/{adminId}.
- *
- * Key Security Decisions:
- * - Users can only access their own data under /users/{userId}.
- * - Startup ownership is enforced.
- * - Roles are not used in this version.
- * - List operations are generally restricted to the owner except for public top-level collections.
- * - Admin role are granted by the presence of the UID in the `roles_admin` collection.
- *
- * Denormalization for Authorization:
- * - Collaboration documents under /startups/{startupId}/collaborations/{collaborationId} should include an `ownerId` field, which is the user ID of the startup's owner. This avoids needing to read the /users/{userId}/startups/{startupId} document to verify ownership.
- * - PitchMeet documents under /startups/{startupId}/pitchMeets/{pitchMeetId} should include an `ownerId` field, which is the user ID of the startup's owner. This avoids needing to read the /users/{userId}/startups/{startupId} document to verify ownership.
- * - PitchDeck documents under /startups/{startupId}/pitchDecks/{pitchDeckId} should include an `ownerId` field, which is the user ID of the startup's owner. This avoids needing to read the /users/{userId}/startups/{startupId} document to verify ownership.
- */
+
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Checks if the current user is signed in.
-     * @return {boolean} True if the user is signed in, false otherwise.
-     */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /**
-     * @description Checks if the current user is the owner of the resource.
-     * @param {string} userId The user ID to compare against the request's auth UID.
-     * @return {boolean} True if the user is the owner, false otherwise.
-     */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /**
-     * @description Checks if the current user is the owner of the resource and it exists.
-     * @param {string} userId The user ID to compare against the resource's owner ID.
-     * @return {boolean} True if the user is the existing owner, false otherwise.
-     */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
-      /**
-       * @description Checks if the current user is an admin.
-       * @return {boolean} True if the user is an admin, false otherwise.
-       */
-      function isAdmin() {
-        return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
-      }
-
-
-    /**
-     * @description Rules for user documents.
-     * @path /users/{userId}
-     * @allow (create) Signed-in user can create their own user document.
-     * @allow (get, update, delete) Signed-in user can get, update, and delete their own user document.
-     * @deny (create) Non-signed-in user cannot create a user document.
-     * @deny (get, update, delete) Signed-in user cannot get, update, and delete other user document.
-     * @principle Enforces document ownership for writes, restricts access to a user's own data tree.
-     */
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false; // Prevent listing all users
-      allow create: if isOwner(userId) && request.resource.data.id == request.auth.uid;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
-    }
+      allow read, create: if isSignedIn();
+      allow update, delete: if isOwner(userId);
 
-    /**
-     * @description Rules for user profile documents.
-     * @path /users/{userId}/profile/{profileId}
-     * @allow (create) Signed-in user can create their own profile document.
-     * @allow (get, update, delete) Signed-in user can get, update, and delete their own profile document.
-     * @deny (create) Non-signed-in user cannot create a profile document.
-     * @deny (get, update, delete) Signed-in user cannot get, update, and delete other user profile document.
-     * @principle Enforces document ownership for writes, restricts access to a user's own data tree.
-     */
-    match /users/{userId}/profile/{profileId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Rules for startup documents.
-     * @path /users/{userId}/startups/{startupId}
-     * @allow (create) Signed-in user can create their own startup document.
-     * @allow (get, update, delete) Signed-in user can get, update, and delete their own startup document.
-     * @deny (create) Non-signed-in user cannot create a startup document.
-     * @deny (get, update, delete) Signed-in user cannot get, update, and delete other user startup document.
-     * @principle Enforces document ownership for writes, restricts access to a user's own data tree.
-     */
-    match /users/{userId}/startups/{startupId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.entrepreneurId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.entrepreneurId == resource.data.entrepreneurId;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Rules for funding request documents.
-     * @path /users/{userId}/startups/{startupId}/fundingRequests/{fundingRequestId}
-     * @allow (create) Signed-in user can create their own funding request document.
-     * @allow (get, update, delete) Signed-in user can get, update, and delete their own funding request document.
-     * @deny (create) Non-signed-in user cannot create a funding request document.
-     * @deny (get, update, delete) Signed-in user cannot get, update, and delete other user funding request document.
-     * @principle Enforces document ownership for writes, restricts access to a user's own data tree.
-     */
-    match /users/{userId}/startups/{startupId}/fundingRequests/{fundingRequestId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Rules for collaboration documents.
-     * @path /startups/{startupId}/collaborations/{collaborationId}
-     * @allow (get, list) Anyone can read collaboration details.
-     * @allow (create) Only the startup owner can create a collaboration. The 'ownerId' field in the request data must match the authenticated user's ID.
-     * @allow (update, delete) Only the startup owner can update or delete a collaboration.
-     * @deny (create) If the 'ownerId' doesn't match the authenticated user.
-     * @principle Enforces that only the owner of the startup can manage collaborations.
-     */
-    match /startups/{startupId}/collaborations/{collaborationId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn(); // CRITICAL: MUST validate startup ownership in application code.
-      allow update: if isSignedIn() && resource != null; // CRITICAL: MUST validate startup ownership in application code.
-      allow delete: if isSignedIn() && resource != null; // CRITICAL: MUST validate startup ownership in application code.
-    }
-
-    /**
-     * @description Rules for notification documents.
-     * @path /users/{userId}/notifications/{notificationId}
-     * @allow (create) Signed-in user can create their own notification document.
-     * @allow (get, update, delete) Signed-in user can get, update, and delete their own notification document.
-     * @deny (create) Non-signed-in user cannot create a notification document.
-     * @deny (get, update, delete) Signed-in user cannot get, update, and delete other user notification document.
-     * @principle Enforces document ownership for writes, restricts access to a user's own data tree.
-     */
-    match /users/{userId}/notifications/{notificationId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Rules for activity log documents.
-     * @path /users/{userId}/activityLogs/{activityLogId}
-     * @allow (create) Signed-in user can create their own activity log document.
-     * @allow (get, update, delete) Signed-in user can get, update, and delete their own activity log document.
-     * @deny (create) Non-signed-in user cannot create a activity log document.
-     * @deny (get, update, delete) Signed-in user cannot get, update, and delete other user activity log document.
-     * @principle Enforces document ownership for writes, restricts access to a user's own data tree.
-     */
-    match /users/{userId}/activityLogs/{activityLogId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Rules for tag documents.
-     * @path /tags/{tagId}
-     * @allow (get, list) Anyone can read tags.
-     * @allow (create, update, delete) Only authenticated admin can create, update, or delete tags.
-     * @principle Allows public read access to tags, restricts write access to admins.
-     */
-    match /tags/{tagId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
-    }
-
-    /**
-     * @description Rules for pitch meet documents.
-     * @path /startups/{startupId}/pitchMeets/{pitchMeetId}
-     * @allow (get, list) Anyone can read pitch meet details.
-     * @allow (create) Only the startup owner can create a pitch meet.
-     * @allow (update, delete) Only the startup owner can update or delete a pitch meet.
-     * @deny (create) If the 'ownerId' doesn't match the authenticated user.
-     * @principle Enforces that only the owner of the startup can manage pitch meets.
-     */
-    match /startups/{startupId}/pitchMeets/{pitchMeetId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn(); // CRITICAL: MUST validate startup ownership in application code.
-      allow update: if isSignedIn() && resource != null; // CRITICAL: MUST validate startup ownership in application code.
-      allow delete: if isSignedIn() && resource != null; // CRITICAL: MUST validate startup ownership in application code.
-    }
-
-    /**
-     * @description Rules for verification documents.
-     * @path /verifications/{verificationId}
-     * @allow (get, list, create, update, delete) Only admins can manage verification records.
-     * @principle Restricts access to verification records to admins only.
-     */
-    match /verifications/{verificationId} {
-      allow get: if isAdmin();
-      allow list: if isAdmin();
-      allow create: if isAdmin();
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
-    }
-
-    /**
-     * @description Rules for pitch deck documents.
-     * @path /startups/{startupId}/pitchDecks/{pitchDeckId}
-     * @allow (get, list) Anyone can read pitch deck details.
-     * @allow (create) Only the startup owner can create a pitch deck.
-     * @allow (update, delete) Only the startup owner can update or delete a pitch deck.
-     * @deny (create) If the 'ownerId' doesn't match the authenticated user.
-     * @principle Enforces that only the owner of the startup can manage pitch decks.
-     */
-    match /startups/{startupId}/pitchDecks/{pitchDeckId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn(); // CRITICAL: MUST validate startup ownership in application code.
-      allow update: if isSignedIn() && resource != null; // CRITICAL: MUST validate startup ownership in application code.
-      allow delete: if isSignedIn() && resource != null; // CRITICAL: MUST validate startup ownership in application code.
-    }
-
-    /**
-     * @description Rules for admin user documents.
-     * @path /roles_admin/{adminId}
-     * @allow (get, create) Only authenticated user can create an admin user document.
-     * @allow (delete) Only the user being removed as admin can delete themself from the admin roles.
-     * @deny (create) Non-signed-in user cannot create an admin user document.
-     * @deny (get, delete) Signed-in user cannot get, delete other user admin user document.
-     * @principle Enforces document ownership for writes, restricts access to a user's own data tree.
-     */
-    match /roles_admin/{adminId} {
-          allow get: if isAdmin();
-          allow list: if isAdmin();
-          allow create: if isAdmin();
-          allow update: if false;
-          allow delete: if isAdmin();
+      match /profile/{profileId} {
+        allow read, create: if isSignedIn();
+        allow update, delete: if isOwner(userId);
       }
+    }
+
+    match /startups/{startupId} {
+      allow read: if isSignedIn();
+      // Only entrepreneurs can create startups
+      allow create: if isSignedIn() && request.resource.data.entrepreneurId == request.auth.uid;
+      // Only the owner can update or delete
+      allow update, delete: if isSignedIn() && resource.data.entrepreneurId == request.auth.uid;
+    }
+    
+    match /notifications/{notificationId} {
+        allow read, update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+        allow create: if isSignedIn();
+    }
   }
 }
