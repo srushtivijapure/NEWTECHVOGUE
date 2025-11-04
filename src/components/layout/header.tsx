@@ -12,7 +12,7 @@ import Link from "next/link"
 import { formatDistanceToNow } from "date-fns"
 import { useFirestore } from "@/firebase"
 import { collection, query, where } from "firebase/firestore"
-import { useMemoFirebase } from "@/firebase"
+import { useMemoFirebase } from "@/firebase/provider"
 
 function NotificationItem({ notification }: { notification: AppNotification }) {
     const { user } = useUser();
@@ -36,7 +36,7 @@ export default function Header() {
   const firestore = useFirestore();
   
   const notificationsQuery = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!user || !firestore) return null;
     return query(collection(firestore, 'notifications'), where('userId', '==', user.uid));
   }, [firestore, user]);
 
