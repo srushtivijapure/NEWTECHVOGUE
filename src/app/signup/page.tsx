@@ -3,12 +3,11 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import Logo from "@/components/logo"
 import { useAuth, useFirestore, useUser } from "@/firebase"
 import { initiateEmailSignUp } from "@/firebase/non-blocking-login"
-import { createInitialUser } from "@/lib/data"
+import { setDoc, doc } from "firebase/firestore"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
@@ -16,6 +15,8 @@ import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import type { UserRole } from "@/types"
+import { useToast } from "@/hooks/use-toast"
+import { createUserWithEmailAndPassword } from "firebase/auth"
 
 const signupSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -27,8 +28,9 @@ const signupSchema = z.object({
 export default function SignupPage() {
   const auth = useAuth();
   const firestore = useFirestore();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const { toast } = useToast();
   const [role, setRole] = useState<UserRole>('Entrepreneur');
 
   const form = useForm<z.infer<typeof signupSchema>>({
@@ -42,12 +44,35 @@ export default function SignupPage() {
   });
 
   const onSubmit = async (values: z.infer<typeof signupSchema>) => {
-    initiateEmailSignUp(auth, values.email, values.password);
-    // In a real app, you would wait for the user to be created before creating the user document
-    // This is a simplified example
-    setTimeout(() => {
-        createInitialUser(firestore, { ...values, role });
-    }, 1000)
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const newUser = userCredential.user;
+
+      if (newUser) {
+        const userRef = doc(firestore, 'users', newUser.uid);
+        await setDoc(userRef, {
+            name: values.name,
+            email: values.email,
+            role: role,
+            industry: values.industry,
+            skills: [],
+            isVerified: false,
+            avatarUrl: `https://picsum.photos/seed/${newUser.uid}/200/200`,
+            profile: {},
+        });
+        // The useEffect will handle the redirect
+      }
+    } catch (error: any) {
+        let description = "An unexpected error occurred during signup. Please try again.";
+        if (error.code === 'auth/email-already-in-use') {
+            description = "This email address is already in use by another account.";
+        }
+        toast({
+            variant: "destructive",
+            title: "Signup Failed",
+            description,
+        });
+    }
   };
 
   useEffect(() => {
@@ -55,88 +80,23 @@ export default function SignupPage() {
       router.push('/dashboard');
     }
   }, [user, router]);
-  
-  const SignupForm = ({ roleName }: { roleName: UserRole }) => {
-    useEffect(() => {
-        setRole(roleName);
-        form.reset();
-    }, [roleName])
 
-    return (
-         <Card>
-            <CardHeader>
-            <CardTitle className="font-headline">{roleName} Signup</CardTitle>
-            <CardDescription>
-                {
-                    roleName === 'Entrepreneur' ? "Start your journey by telling us about your vision." :
-                    roleName === 'Investor' ? "Find the next big thing to invest in." :
-                    "Lend your skills to exciting new ventures."
-                }
-            </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                    <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                            <FormItem className="space-y-2">
-                                <FormLabel>Full Name</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="Ada Lovelace" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                     <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                            <FormItem className="space-y-2">
-                                <FormLabel>Email</FormLabel>
-                                <FormControl>
-                                    <Input type="email" placeholder="ada@example.com" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="password"
-                        render={({ field }) => (
-                            <FormItem className="space-y-2">
-                                <FormLabel>Password</FormLabel>
-                                <FormControl>
-                                    <Input type="password" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                     <FormField
-                        control={form.control}
-                        name="industry"
-                        render={({ field }) => (
-                            <FormItem className="space-y-2">
-                                <FormLabel>Primary Domain/Industry</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="e.g. FinTech, HealthTech" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                        Create Account
-                    </Button>
-                </form>
-                </Form>
-            </CardContent>
-        </Card>
-    )
+  const onTabChange = (value: string) => {
+    setRole(value as UserRole);
+    form.reset();
+  }
+
+  const getRoleDescription = (role: UserRole) => {
+    switch (role) {
+        case 'Entrepreneur': return "Start your journey by telling us about your vision.";
+        case 'Investor': return "Find the next big thing to invest in.";
+        case 'Freelancer': return "Lend your skills to exciting new ventures.";
+        default: return "";
+    }
+  }
+
+  if(isUserLoading || user) {
+    return <div className="h-screen w-screen flex items-center justify-center">Loading...</div>
   }
 
   return (
@@ -147,21 +107,81 @@ export default function SignupPage() {
                 <Logo className="text-3xl"/>
             </Link>
         </div>
-        <Tabs defaultValue="entrepreneur" className="w-full">
+        <Tabs defaultValue="entrepreneur" className="w-full" onValueChange={onTabChange}>
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="entrepreneur">Entrepreneur</TabsTrigger>
-            <TabsTrigger value="investor">Investor</TabsTrigger>
-            <TabsTrigger value="freelancer">Freelancer</TabsTrigger>
+            <TabsTrigger value="Entrepreneur">Entrepreneur</TabsTrigger>
+            <TabsTrigger value="Investor">Investor</TabsTrigger>
+            <TabsTrigger value="Freelancer">Freelancer</TabsTrigger>
           </TabsList>
-          <TabsContent value="entrepreneur">
-            <SignupForm roleName="Entrepreneur" />
-          </TabsContent>
-          <TabsContent value="investor">
-            <SignupForm roleName="Investor" />
-          </TabsContent>
-          <TabsContent value="freelancer">
-            <SignupForm roleName="Freelancer" />
-          </TabsContent>
+            <Card className="mt-4">
+                <CardHeader>
+                    <CardTitle className="font-headline">{role} Signup</CardTitle>
+                    <CardDescription>
+                        {getRoleDescription(role)}
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                        <FormField
+                            control={form.control}
+                            name="name"
+                            render={({ field }) => (
+                                <FormItem className="space-y-2">
+                                    <FormLabel>Full Name</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="Ada Lovelace" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="email"
+                            render={({ field }) => (
+                                <FormItem className="space-y-2">
+                                    <FormLabel>Email</FormLabel>
+                                    <FormControl>
+                                        <Input type="email" placeholder="ada@example.com" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="password"
+                            render={({ field }) => (
+                                <FormItem className="space-y-2">
+                                    <FormLabel>Password</FormLabel>
+                                    <FormControl>
+                                        <Input type="password" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="industry"
+                            render={({ field }) => (
+                                <FormItem className="space-y-2">
+                                    <FormLabel>Primary Domain/Industry</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="e.g. FinTech, HealthTech" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+                            Create Account
+                        </Button>
+                    </form>
+                    </Form>
+                </CardContent>
+            </Card>
         </Tabs>
         <div className="mt-4 text-center text-sm">
             Already have an account?{" "}

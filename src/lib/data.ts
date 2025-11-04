@@ -1,6 +1,6 @@
 import { User, Startup, AppNotification, UserRole } from "@/types";
 import { addDocumentNonBlocking } from "@/firebase";
-import { collection, addDoc } from "firebase/firestore";
+import { collection, addDoc, setDoc, doc } from "firebase/firestore";
 import { useFirestore } from "@/firebase";
 
 
@@ -29,10 +29,11 @@ const defaultStartup: Omit<Startup, 'id' | 'name' | 'entrepreneurId' | 'descript
 
 export const createInitialUser = (
     firestore: ReturnType<typeof useFirestore>,
+    userId: string,
     user: { name: string, email: string, role: UserRole, industry: string }
 ) => {
-    const usersCollection = collection(firestore, 'users');
-    return addDoc(usersCollection, {
+    const userDoc = doc(firestore, 'users', userId);
+    return setDoc(userDoc, {
         ...defaultUser,
         ...user,
     });
