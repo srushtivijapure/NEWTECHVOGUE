@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Logo from "@/components/logo"
 import { useAuth } from "@/firebase";
-import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,8 +36,21 @@ export default function Home() {
     },
   });
 
-  const onSubmit = (values: z.infer<typeof loginSchema>) => {
-    initiateEmailSignIn(auth, values.email, values.password);
+  const onSubmit = async (values: z.infer<typeof loginSchema>) => {
+    try {
+        await signInWithEmailAndPassword(auth, values.email, values.password);
+        // Let the useEffect handle redirection
+    } catch (error: any) {
+        let description = "An unexpected error occurred. Please try again.";
+        if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+            description = "Invalid email or password. Please check your credentials and try again.";
+        }
+        toast({
+            variant: "destructive",
+            title: "Login Failed",
+            description: description,
+        });
+    }
   };
   
   useEffect(() => {
@@ -46,20 +59,6 @@ export default function Home() {
     }
   }, [user, router]);
   
-  // This is a workaround to show an error toast on login failure.
-  // In a real app, you would handle this more gracefully.
-  useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged(user => {
-      if(form.formState.isSubmitted && !user) {
-        toast({
-          variant: "destructive",
-          title: "Login Failed",
-          description: "Please check your email and password.",
-        })
-      }
-    });
-    return () => unsubscribe();
-  }, [auth, form.formState.isSubmitted, toast]);
 
   if(isUserLoading || user) {
     return <div className="h-screen w-screen flex items-center justify-center">Loading...</div>
